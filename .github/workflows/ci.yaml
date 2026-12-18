@@ -1,0 +1,39 @@
+name: harness-ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Fast gate
+        run: ./scripts/verify.sh fast
+
+      - name: Contract drift gate
+        run: ./scripts/check-contract.sh
+
+      - name: Breaking change gate
+        run: ./scripts/check-breaking.sh
+
+      - name: Dependency vulnerability gate
+        run: mvn -q -Psecurity org.owasp:dependency-check-maven:check -DskipTests
+
+      - name: Deep gate (real PostgreSQL)
+        run: ./scripts/verify.sh all
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-report
+          path: .report/

@@ -1,0 +1,17 @@
+{
+  "name": "order-service-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "api:gen": "openapi-typescript ../docs/api/openapi.yaml -o src/api/generated/schema.d.ts && orval --config orval.config.ts",
+    "mock": "prism mock ../docs/api/openapi.yaml -p 4010",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@stoplight/prism-cli": "^5.8.1",
+    "openapi-typescript": "^7.4.2",
+    "orval": "^7.6.0",
+    "typescript": "^5.7.2"
+  }
+}
